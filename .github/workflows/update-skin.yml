@@ -1,0 +1,49 @@
+name: Update Monochrome Profile Skin
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/generate_skin.py"
+      - ".github/workflows/update-skin.yml"
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-skin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate monochrome SVG assets
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+        run: python3 scripts/generate_skin.py
+
+      - name: Validate generated SVGs
+        run: |
+          python3 -c 'import xml.etree.ElementTree as ET, glob; [ET.parse(p) for p in glob.glob("assets/*.svg")]; print("All SVGs valid.")'
+
+      - name: Commit updated SVGs if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/*.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(skin): refresh monochrome profile telemetry SVGs"
+            git push
+          else
+            echo "No SVG changes to commit."
+          fi
