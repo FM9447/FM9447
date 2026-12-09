@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate modern black-and-white SVG profile skin cards for FM9447/FM9447."""
+"""Generate modern monochrome Pixel-Game + Matrix SVG profile skin cards for FM9447."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import datetime as dt
 import html
 import json
 import os
+import random
 import sys
 import urllib.error
 import urllib.request
@@ -20,17 +21,34 @@ TOKEN = os.environ.get("GITHUB_TOKEN", "")
 MONO_FONT = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace"
 SANS_FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 
-# Monochrome palette (Refactoring UI dark-mode layered obsidian/zinc ramp)
-C_BG = "#09090B"
-C_SURFACE = "#111114"
-C_ELEVATED = "#18181B"
+# Monochrome CRT / Pixel Game palette (pure dark void + crisp zinc/white)
+C_VOID = "#050507"
+C_BG = "#0A0A0D"
+C_SURFACE = "#111116"
+C_ELEVATED = "#18181F"
 C_BORDER = "#27272A"
-C_BORDER_HI = "#3F3F46"
+C_BORDER_HI = "#52525B"
 C_TEXT = "#FAFAFA"
 C_TEXT_BODY = "#D4D4D8"
 C_TEXT_MUTED = "#A1A1AA"
 C_TEXT_DIM = "#71717A"
 LANG_SHADES = ["#FAFAFA", "#D4D4D8", "#A1A1AA", "#71717A", "#52525B", "#3F3F46"]
+
+# 12x12 8-bit cyber-visor developer sprite ('.' = empty, 'W' = white, 'G' = gray, 'D' = dim)
+PIXEL_SPRITE = [
+    "....WWWW....",
+    "..WWWWWWWW..",
+    ".WWDDDDDDWW.",
+    ".WDWWWWWWWD.",
+    ".WDW.WW.WWD.",
+    ".WDWWWWWWWD.",
+    "..WDDDDDDW..",
+    "...WWWWWW...",
+    "..WWGGGGWW..",
+    ".WWGWWWWGWW.",
+    ".W..WWWW..W.",
+    "...WW..WW...",
+]
 
 
 def esc(value: object) -> str:
@@ -133,11 +151,12 @@ def compute_metrics(user_data: dict) -> dict:
             top_langs.append(("Other", other_pct))
     else:
         top_langs = [
-            ("Python", 36.0),
-            ("JavaScript", 28.0),
-            ("Dart", 22.0),
-            ("TypeScript", 8.0),
-            ("CSS / HTML", 6.0),
+            ("JavaScript", 59.7),
+            ("Python", 21.0),
+            ("Dart", 6.8),
+            ("TypeScript", 5.7),
+            ("CSS", 2.8),
+            ("Other", 4.0),
         ]
 
     return {
@@ -146,7 +165,7 @@ def compute_metrics(user_data: dict) -> dict:
         "total_contributions": cal.get("totalContributions", 305),
         "commits": cc.get("totalCommitContributions", 281),
         "prs": cc.get("totalPullRequestContributions", 5),
-        "public_repos": repos.get("totalCount", 12),
+        "public_repos": repos.get("totalCount", 7),
         "stars": stars,
         "followers": (user_data.get("followers") or {}).get("totalCount", 3),
         "weekly_totals": weekly_totals,
@@ -155,45 +174,122 @@ def compute_metrics(user_data: dict) -> dict:
     }
 
 
+def pixel_corners(w: int, h: int, size: int = 10, color: str = C_TEXT) -> str:
+    """Render crisp 8-bit L-shaped corner brackets."""
+    return (
+        f'<path d="M 4 {4 + size} L 4 4 L {4 + size} 4" fill="none" stroke="{color}" stroke-width="2"/>'
+        f'<path d="M {w - 4 - size} 4 L {w - 4} 4 L {w - 4} {4 + size}" fill="none" stroke="{color}" stroke-width="2"/>'
+        f'<path d="M 4 {h - 4 - size} L 4 {h - 4} L {4 + size} {h - 4}" fill="none" stroke="{color}" stroke-width="2"/>'
+        f'<path d="M {w - 4 - size} {h - 4} L {w - 4} {h - 4} L {w - 4} {h - 4 - size}" fill="none" stroke="{color}" stroke-width="2"/>'
+    )
+
+
+def render_matrix_rain(width: int, height: int, seed: int = 9447) -> str:
+    """Deterministic monochrome Matrix rain glyph columns."""
+    rng = random.Random(seed)
+    glyphs = list("01アイウエオカキクケコサシスセソタチツテトナニヌネノFM9447")
+    elems = []
+    for col_x in range(18, width - 16, 26):
+        col_len = rng.randint(5, 11)
+        start_y = rng.randint(14, 60)
+        for row_idx in range(col_len):
+            y = start_y + row_idx * 16
+            if y > height - 10:
+                break
+            ch = rng.choice(glyphs)
+            is_head = row_idx == col_len - 1
+            opacity = 0.24 if is_head else round(0.05 + (row_idx / max(col_len, 1)) * 0.11, 2)
+            fill = C_TEXT_MUTED if is_head else C_BORDER_HI
+            elems.append(
+                f'<text x="{col_x}" y="{y}" font-family="{MONO_FONT}" font-size="11" '
+                f'fill="{fill}" opacity="{opacity}">{esc(ch)}</text>'
+            )
+    return "".join(elems)
+
+
+def render_sprite(ox: int, oy: int, px: int = 7) -> str:
+    """Render an 8-bit pixel character sprite inside a dark HUD frame."""
+    palette = {"W": C_TEXT, "G": C_TEXT_MUTED, "D": C_ELEVATED}
+    rects = [
+        f'<rect x="{ox - 10}" y="{oy - 10}" width="{12 * px + 20}" height="{12 * px + 20}" fill="{C_SURFACE}" stroke="{C_BORDER_HI}" stroke-width="1.5"/>',
+    ]
+    for r, row in enumerate(PIXEL_SPRITE):
+        for c, ch in enumerate(row):
+            if ch in palette:
+                rects.append(
+                    f'<rect x="{ox + c * px}" y="{oy + r * px}" width="{px}" height="{px}" fill="{palette[ch]}"/>'
+                )
+    return "".join(rects)
+
+
+def render_segmented_bar(x: int, y: int, segments: int, filled: int, seg_w: int = 12, seg_h: int = 10, gap: int = 3) -> str:
+    """Render an 8-bit RPG segmented progress bar."""
+    out = []
+    for i in range(segments):
+        fill = C_TEXT if i < filled else C_ELEVATED
+        stroke = C_TEXT if i < filled else C_BORDER
+        out.append(
+            f'<rect x="{x + i * (seg_w + gap)}" y="{y}" width="{seg_w}" height="{seg_h}" fill="{fill}" stroke="{stroke}" stroke-width="1"/>'
+        )
+    return "".join(out)
+
+
 def render_hero_svg(metrics: dict) -> str:
-    pills = ["UI & FRONTEND", "BACKEND APIS", "FLUTTER", "LOCAL LLMS / RAG", "LINUX & IOT"]
+    pills = ["[UI/UX]", "[BACKEND]", "[MOBILE]", "[AI/LLM]", "[LINUX]", "[IOT]"]
     pill_svgs = []
-    x_cursor = 32
+    x_cursor = 152
     for label in pills:
-        width = len(label) * 7.6 + 24
+        width = len(label) * 7.6 + 18
         pill_svgs.append(
-            f'<g transform="translate({x_cursor}, 152)">'
-            f'<rect width="{width:.0f}" height="26" rx="5" fill="{C_ELEVATED}" stroke="{C_BORDER_HI}" stroke-width="1"/>'
-            f'<text x="{width / 2:.1f}" y="17" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" font-weight="600" fill="{C_TEXT_BODY}" letter-spacing="0.6">{esc(label)}</text>'
+            f'<g transform="translate({x_cursor}, 182)">'
+            f'<rect width="{width:.0f}" height="24" fill="{C_ELEVATED}" stroke="{C_BORDER_HI}" stroke-width="1"/>'
+            f'<text x="{width / 2:.1f}" y="16" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" font-weight="600" fill="{C_TEXT_BODY}">{esc(label)}</text>'
             f"</g>"
         )
-        x_cursor += int(width) + 10
+        x_cursor += int(width) + 8
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 206" width="100%" role="img" aria-label="Faheem Musthafa P GitHub Profile Header">
+    # Level / XP bar based on contribution count
+    xp_pct = min(100, round((metrics["total_contributions"] % 100) or 85))
+    xp_filled = max(2, round((xp_pct / 100) * 14))
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 232" width="100%" role="img" aria-label="Faheem Musthafa P Pixel Matrix Profile Header">
   <defs>
-    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#18181B" stroke-width="1"/>
+    <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="4" y2="0" stroke="#000000" stroke-width="1.5" opacity="0.28"/>
     </pattern>
   </defs>
-  <rect x="0.5" y="0.5" width="879" height="205" rx="12" fill="{C_BG}" stroke="{C_BORDER}" stroke-width="1"/>
-  <rect x="1" y="1" width="878" height="204" rx="11" fill="url(#grid)" opacity="0.65"/>
 
-  <!-- Top terminal status bar -->
-  <circle cx="36" cy="30" r="4" fill="{C_TEXT}"/>
-  <text x="50" y="34" font-family="{MONO_FONT}" font-size="11" fill="{C_TEXT_DIM}" letter-spacing="1.2">FM9447 // PROFILE.SKIN · REC-BW</text>
+  <!-- CRT Void & Frame -->
+  <rect x="1" y="1" width="878" height="230" fill="{C_VOID}" stroke="{C_BORDER}" stroke-width="1.5"/>
+  {render_matrix_rain(880, 232)}
+  <rect x="1" y="1" width="878" height="230" fill="url(#scanlines)"/>
+  {pixel_corners(880, 232, 12, C_TEXT)}
 
-  <g transform="translate(652, 17)">
-    <rect width="196" height="24" rx="12" fill="{C_ELEVATED}" stroke="{C_BORDER_HI}" stroke-width="1"/>
-    <circle cx="15" cy="12" r="3.5" fill="{C_TEXT}"/>
-    <text x="27" y="16" font-family="{MONO_FONT}" font-size="10.5" font-weight="600" fill="{C_TEXT}" letter-spacing="0.5">OPEN TO ROLES &amp; COLLABS</text>
+  <!-- Top Arcade / Terminal HUD Bar -->
+  <rect x="2" y="2" width="876" height="32" fill="{C_SURFACE}" opacity="0.92"/>
+  <line x1="2" y1="34" x2="878" y2="34" stroke="{C_BORDER}" stroke-width="1"/>
+  <rect x="18" y="13" width="8" height="8" fill="{C_TEXT}"/>
+  <text x="34" y="22" font-family="{MONO_FONT}" font-size="11.5" font-weight="700" fill="{C_TEXT}" letter-spacing="1.2">PLAYER_01 // FM9447.EXE</text>
+
+  <g transform="translate(626, 7)">
+    <rect width="234" height="22" fill="{C_ELEVATED}" stroke="{C_TEXT_BODY}" stroke-width="1"/>
+    <rect x="8" y="7" width="8" height="8" fill="{C_TEXT}"/>
+    <text x="23" y="15" font-family="{MONO_FONT}" font-size="10.5" font-weight="700" fill="{C_TEXT}" letter-spacing="0.6">STATUS: ONLINE · OPEN TO WORK</text>
   </g>
 
-  <line x1="32" y1="52" x2="848" y2="52" stroke="{C_BORDER}" stroke-width="1"/>
+  <!-- Left Pixel Avatar -->
+  {render_sprite(38, 66, 7)}
+  <text x="80" y="176" text-anchor="middle" font-family="{MONO_FONT}" font-size="10" font-weight="700" fill="{C_TEXT_MUTED}">LVL.21 DEV</text>
 
-  <!-- Identity -->
-  <text x="32" y="92" font-family="{SANS_FONT}" font-size="32" font-weight="700" fill="{C_TEXT}" letter-spacing="-0.8">{esc(metrics["name"])}</text>
-  <text x="32" y="118" font-family="{SANS_FONT}" font-size="15" font-weight="500" fill="{C_TEXT_BODY}">Full-Stack, Mobile &amp; AI/LLMOps Engineer · UI/UX · Linux &amp; Hardware</text>
-  <text x="32" y="139" font-family="{MONO_FONT}" font-size="12" fill="{C_TEXT_MUTED}">B.Tech CSE @ SIMAT  ·  μLearn Campus Lead  ·  Hac'KP 2026 Contributor  ·  Kerala, IN</text>
+  <!-- Main Player HUD -->
+  <text x="152" y="78" font-family="{MONO_FONT}" font-size="11" fill="{C_TEXT_DIM}" letter-spacing="1.2">&gt; CLASS: FULL-STACK · MOBILE · AI/LLMOPS · LINUX</text>
+  <text x="152" y="112" font-family="{SANS_FONT}" font-size="32" font-weight="800" fill="{C_TEXT}" letter-spacing="-0.6">{esc(metrics["name"].upper())}</text>
+  <text x="152" y="136" font-family="{MONO_FONT}" font-size="12" fill="{C_TEXT_BODY}">GUILD: SIMAT B.Tech CSE  |  μLearn Campus Lead  |  Hac'KP '26  |  NCC CPL</text>
+
+  <!-- RPG XP Bar -->
+  <text x="152" y="164" font-family="{MONO_FONT}" font-size="11" font-weight="700" fill="{C_TEXT_MUTED}">XP</text>
+  {render_segmented_bar(176, 154, 14, xp_filled, seg_w=11, seg_h=11, gap=3)}
+  <text x="380" y="164" font-family="{MONO_FONT}" font-size="11" fill="{C_TEXT_DIM}">{metrics["total_contributions"]} CONTRIBS / YR</text>
 
   {"".join(pill_svgs)}
 </svg>
@@ -202,99 +298,106 @@ def render_hero_svg(metrics: dict) -> str:
 
 def render_metrics_svg(metrics: dict) -> str:
     cards = [
-        ("YEAR CONTRIBUTIONS", str(metrics["total_contributions"]), "commits, PRs & issues"),
-        ("COMMITS / PRS", f"{metrics['commits']} / {metrics['prs']}", "active engineering cadence"),
-        ("BUILDING NOW", "RideLink", "follow-up to Spot-Undoo"),
-        ("COMMUNITY & HACKS", "Hac'KP '26", "SIMAT · μLearn · NCC CPL"),
+        ("EXP // YEAR", str(metrics["total_contributions"]), "total contributions", 10),
+        ("STR // CODE", f"{metrics['commits']}c · {metrics['prs']}pr", "commits & pull reqs", 9),
+        ("QUEST // NOW", "RideLink", "active flagship build", 7),
+        ("PIN // LIVE", "Spot-Undoo", "AI travel planner", 10),
     ]
     card_svgs = []
-    card_w = 194
-    gap = 12
-    for idx, (label, val, sub) in enumerate(cards):
-        x = 28 + idx * (card_w + gap)
+    card_w = 196
+    gap = 14
+    for idx, (label, val, sub, bar_fill) in enumerate(cards):
+        x = 26 + idx * (card_w + gap)
         card_svgs.append(
-            f'<g transform="translate({x}, 50)">'
-            f'<rect width="{card_w}" height="82" rx="8" fill="{C_SURFACE}" stroke="{C_BORDER}" stroke-width="1"/>'
-            f'<text x="14" y="22" font-family="{MONO_FONT}" font-size="10" fill="{C_TEXT_DIM}" letter-spacing="0.8">{esc(label)}</text>'
-            f'<text x="14" y="51" font-family="{SANS_FONT}" font-size="22" font-weight="700" fill="{C_TEXT}" letter-spacing="-0.4">{esc(val)}</text>'
-            f'<text x="14" y="70" font-family="{SANS_FONT}" font-size="11.5" fill="{C_TEXT_MUTED}">{esc(sub)}</text>'
+            f'<g transform="translate({x}, 48)">'
+            f'<rect width="{card_w}" height="96" fill="{C_SURFACE}" stroke="{C_BORDER_HI}" stroke-width="1"/>'
+            f'<rect x="0" y="0" width="4" height="96" fill="{C_TEXT}"/>'
+            f'<text x="14" y="21" font-family="{MONO_FONT}" font-size="10.5" font-weight="700" fill="{C_TEXT_DIM}" letter-spacing="0.8">{esc(label)}</text>'
+            f'<text x="14" y="50" font-family="{MONO_FONT}" font-size="21" font-weight="800" fill="{C_TEXT}">{esc(val)}</text>'
+            f'<text x="14" y="69" font-family="{SANS_FONT}" font-size="11.5" fill="{C_TEXT_MUTED}">{esc(sub)}</text>'
+            f'{render_segmented_bar(14, 78, 10, bar_fill, seg_w=13, seg_h=7, gap=3)}'
             f"</g>"
         )
 
-    # 26-week monochrome activity bar strip
+    # 26-week stacked 8-bit pixel block equalizer
     weekly = metrics["weekly_totals"]
     max_w = max(weekly) if max(weekly) > 0 else 1
-    bars = []
-    bar_area_x = 28
-    bar_area_w = 824
-    step = bar_area_w / len(weekly)
-    bar_w = max(8, step - 4)
+    blocks = []
+    area_x = 26
+    step = 828 / len(weekly)
+    blk_w = max(8, int(step) - 6)
+    max_rows = 5
     for idx, val in enumerate(weekly):
-        ratio = val / max_w
-        h = max(3, round(ratio * 24))
-        bx = bar_area_x + idx * step
-        by = 172 - h
-        fill = C_TEXT if ratio >= 0.7 else (C_TEXT_BODY if ratio >= 0.4 else (C_TEXT_DIM if ratio > 0 else C_ELEVATED))
-        bars.append(f'<rect x="{bx:.1f}" y="{by}" width="{bar_w:.1f}" height="{h}" rx="2" fill="{fill}"/>')
+        rows = max(1 if val > 0 else 0, round((val / max_w) * max_rows))
+        bx = area_x + idx * step
+        for r in range(max_rows):
+            by = 194 - (r + 1) * 7
+            active = r < rows
+            fill = C_TEXT if (active and r >= 3) else (C_TEXT_BODY if (active and r >= 1) else (C_TEXT_DIM if active else C_ELEVATED))
+            blocks.append(f'<rect x="{bx:.1f}" y="{by}" width="{blk_w}" height="5" fill="{fill}"/>')
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 196" width="100%" role="img" aria-label="Recruiter Telemetry Snapshot">
-  <rect x="0.5" y="0.5" width="879" height="195" rx="12" fill="{C_BG}" stroke="{C_BORDER}" stroke-width="1"/>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 214" width="100%" role="img" aria-label="Pixel RPG Telemetry &amp; Quest Log">
+  <rect x="1" y="1" width="878" height="212" fill="{C_BG}" stroke="{C_BORDER}" stroke-width="1.5"/>
+  {pixel_corners(880, 214, 10, C_TEXT_MUTED)}
 
-  <text x="28" y="31" font-family="{MONO_FONT}" font-size="11.5" font-weight="600" fill="{C_TEXT}" letter-spacing="1">RECRUITER SNAPSHOT</text>
-  <text x="852" y="31" text-anchor="end" font-family="{MONO_FONT}" font-size="10.5" fill="{C_TEXT_DIM}">UPDATED {esc(metrics["updated_utc"])} UTC</text>
+  <text x="26" y="30" font-family="{MONO_FONT}" font-size="12" font-weight="700" fill="{C_TEXT}" letter-spacing="1">&gt;&gt; SYSTEM.TELEMETRY // QUEST_LOG</text>
+  <text x="854" y="30" text-anchor="end" font-family="{MONO_FONT}" font-size="10.5" fill="{C_TEXT_DIM}">SYNC {esc(metrics["updated_utc"])} UTC</text>
 
   {"".join(card_svgs)}
 
-  <text x="28" y="150" font-family="{MONO_FONT}" font-size="10" fill="{C_TEXT_DIM}" letter-spacing="0.8">26-WEEK MOMENTUM</text>
-  {"".join(bars)}
+  <text x="26" y="156" font-family="{MONO_FONT}" font-size="10" fill="{C_TEXT_DIM}" letter-spacing="0.8">26-WEEK PIXEL ACTIVITY MATRIX</text>
+  {"".join(blocks)}
 </svg>
 '''
 
 
 def render_languages_svg(metrics: dict) -> str:
     langs = metrics["top_langs"]
-    bar_x = 28
-    bar_w = 824
-    segments = []
-    cursor = float(bar_x)
-    for idx, (name, pct) in enumerate(langs):
-        seg_w = (pct / 100.0) * bar_w
-        if idx == len(langs) - 1:
-            seg_w = (bar_x + bar_w) - cursor
-        if seg_w <= 0:
-            continue
-        color = LANG_SHADES[idx % len(LANG_SHADES)]
-        segments.append(f'<rect x="{cursor:.1f}" y="54" width="{seg_w:.1f}" height="10" fill="{color}"/>')
-        cursor += seg_w
+    bar_x = 26
+    total_blocks = 56
+    seg_w = 12
+    gap = 2.8
+    block_elems = []
+
+    # Map percentages into discrete 8-bit blocks
+    counts = [max(1, round((pct / 100.0) * total_blocks)) for _, pct in langs]
+    diff = sum(counts) - total_blocks
+    if diff != 0 and counts:
+        counts[0] = max(1, counts[0] - diff)
+
+    blk_idx = 0
+    for lang_idx, cnt in enumerate(counts):
+        color = LANG_SHADES[lang_idx % len(LANG_SHADES)]
+        for _ in range(cnt):
+            if blk_idx >= total_blocks:
+                break
+            bx = bar_x + blk_idx * (seg_w + gap)
+            block_elems.append(f'<rect x="{bx:.1f}" y="50" width="{seg_w}" height="14" fill="{color}"/>')
+            blk_idx += 1
 
     legend_items = []
     for idx, (name, pct) in enumerate(langs):
         col = idx % 3
         row = idx // 3
-        lx = 28 + col * 280
-        ly = 92 + row * 28
+        lx = 26 + col * 282
+        ly = 96 + row * 28
         color = LANG_SHADES[idx % len(LANG_SHADES)]
         legend_items.append(
             f'<g transform="translate({lx}, {ly})">'
-            f'<rect x="0" y="-9" width="10" height="10" rx="2" fill="{color}"/>'
-            f'<text x="18" y="0" font-family="{SANS_FONT}" font-size="13" font-weight="600" fill="{C_TEXT_BODY}">{esc(name)}</text>'
-            f'<text x="235" y="0" text-anchor="end" font-family="{MONO_FONT}" font-size="12" fill="{C_TEXT_MUTED}">{pct:.1f}%</text>'
+            f'<rect x="0" y="-10" width="10" height="10" fill="{color}" stroke="{C_BORDER_HI}" stroke-width="1"/>'
+            f'<text x="18" y="0" font-family="{MONO_FONT}" font-size="12.5" font-weight="700" fill="{C_TEXT_BODY}">{esc(name)}</text>'
+            f'<text x="242" y="0" text-anchor="end" font-family="{MONO_FONT}" font-size="12" fill="{C_TEXT_MUTED}">{pct:.1f}%</text>'
             f"</g>"
         )
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 144" width="100%" role="img" aria-label="Language Breakdown">
-  <rect x="0.5" y="0.5" width="879" height="143" rx="12" fill="{C_BG}" stroke="{C_BORDER}" stroke-width="1"/>
-  <text x="28" y="32" font-family="{MONO_FONT}" font-size="11.5" font-weight="600" fill="{C_TEXT}" letter-spacing="1">PUBLIC CODEBASE LANGUAGES</text>
-  <text x="852" y="32" text-anchor="end" font-family="{MONO_FONT}" font-size="10.5" fill="{C_TEXT_DIM}">{metrics["public_repos"]} PUBLIC REPOS (NON-FORK)</text>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 150" width="100%" role="img" aria-label="Pixel Inventory Codebase Languages">
+  <rect x="1" y="1" width="878" height="148" fill="{C_BG}" stroke="{C_BORDER}" stroke-width="1.5"/>
+  {pixel_corners(880, 150, 10, C_TEXT_MUTED)}
 
-  <clipPath id="bar-clip">
-    <rect x="{bar_x}" y="54" width="{bar_w}" height="10" rx="5"/>
-  </clipPath>
-  <g clip-path="url(#bar-clip)">
-    <rect x="{bar_x}" y="54" width="{bar_w}" height="10" fill="{C_ELEVATED}"/>
-    {"".join(segments)}
-  </g>
+  <text x="26" y="30" font-family="{MONO_FONT}" font-size="12" font-weight="700" fill="{C_TEXT}" letter-spacing="1">&gt;&gt; INVENTORY // CODEBASE_LOADOUT</text>
+  <text x="854" y="30" text-anchor="end" font-family="{MONO_FONT}" font-size="10.5" fill="{C_TEXT_DIM}">{metrics["public_repos"]} PUBLIC REPOS (NON-FORK)</text>
 
+  {"".join(block_elems)}
   {"".join(legend_items)}
 </svg>
 '''
@@ -308,7 +411,7 @@ def main() -> int:
     (ASSETS_DIR / "hero.svg").write_text(render_hero_svg(metrics), encoding="utf-8")
     (ASSETS_DIR / "metrics.svg").write_text(render_metrics_svg(metrics), encoding="utf-8")
     (ASSETS_DIR / "languages.svg").write_text(render_languages_svg(metrics), encoding="utf-8")
-    print("Generated monochrome SVG skin assets in", ASSETS_DIR)
+    print("Generated monochrome Pixel/Matrix SVG skin assets in", ASSETS_DIR)
     return 0
 
 

@@ -1,30 +1,30 @@
 <p align="center">
-  <img src="./assets/hero.svg" alt="Faheem Musthafa P — Profile Header" width="100%" />
+  <img src="./assets/hero.svg" alt="Faheem Musthafa P — Pixel Matrix Header" width="100%" />
 </p>
 
 <p align="center">
-  <code>mailto:</code> <a href="mailto:fm9447.official@gmail.com">fm9447.official@gmail.com</a> &nbsp;·&nbsp;
-  <code>medium:</code> <a href="https://medium.com/@faheemmusthafa.p">@faheemmusthafa.p</a> &nbsp;·&nbsp;
-  <code>github:</code> <a href="https://github.com/FM9447">@FM9447</a>
+  <code>[MAIL]</code> <a href="mailto:fm9447.official@gmail.com">fm9447.official@gmail.com</a> &nbsp;·&nbsp;
+  <code>[MEDIUM]</code> <a href="https://medium.com/@faheemmusthafa.p">@faheemmusthafa.p</a> &nbsp;·&nbsp;
+  <code>[GITHUB]</code> <a href="https://github.com/FM9447">@FM9447</a>
 </p>
 
 ---
 
-### `// about` & current focus
+### `>> 01. PLAYER_PROFILE`
 
 <table>
   <tr>
     <td width="52%" valign="top">
-      <strong>Engineering Focus</strong><br /><br />
+      <strong>Class &amp; Origin</strong><br /><br />
       3rd-year B.Tech Computer Science &amp; Engineering student at <strong>Sreepathy Institute of Management and Technology (SIMAT)</strong>.<br /><br />
-      I build end-to-end products across <strong>UI/UX</strong>, <strong>Frontend</strong>, <strong>Backend APIs</strong>, <strong>Cross-Platform Mobile</strong>, <strong>Local AI/LLM Workflows</strong>, and <strong>Linux Systems / IoT</strong>.
+      Building end-to-end systems across <strong>UI/UX</strong>, <strong>Frontend</strong>, <strong>Backend APIs</strong>, <strong>Cross-Platform Mobile</strong>, <strong>Local AI/LLM Workflows</strong>, and <strong>Linux / IoT</strong>.
     </td>
     <td width="48%" valign="top">
-      <strong>Now &amp; Recent Experience</strong><br /><br />
+      <strong>Active Quests &amp; Guilds</strong><br /><br />
       <ul>
-        <li><strong>Building Now:</strong> <code>RideLink</code> <em>(active build)</em></li>
-        <li><strong>Hac'KP 2026 / CyberDome:</strong> Multi-service FastAPI backends, RAG pipelines, auth &amp; automation tooling</li>
-        <li><strong>Leadership:</strong> μLearn Campus Lead · NCC Corporal (CPL) · Former IEDC IPR Lead</li>
+        <li><code>[BUILDING]</code> <strong>RideLink</strong> <em>(active flagship build)</em></li>
+        <li><code>[HACKATHON]</code> <strong>Hac'KP 2026 / CyberDome</strong> — FastAPI backends, RAG pipelines, auth &amp; automation</li>
+        <li><code>[LEADERSHIP]</code> <strong>μLearn Campus Lead</strong> · <strong>NCC Corporal (CPL)</strong> · <strong>Former IEDC IPR Lead</strong></li>
       </ul>
     </td>
   </tr>
@@ -32,38 +32,38 @@
 
 ---
 
-### `// featured` projects
+### `>> 02. QUEST_LOG // PROJECTS`
 
-| Project | Focus | Stack | Links |
-| :--- | :--- | :--- | :--- |
-| **`Spot-Undoo`** *(Pinned)* | Local-first AI Kerala micro-travel planner & layover optimizer | `React` `Vite` `Tailwind` `Docker` `Ollama` `MongoDB` | [Repo](https://github.com/FM9447/Spot-Undoo) · [Live](https://spot-undoo.vercel.app) |
-| **`RideLink`** *(In Progress)* | Active flagship build currently in development | `Full-Stack` `Mobile / Web` | *Coming soon* |
-| **`TerraTwin`** | Earth–Moon–Mars planetary analog discovery GIS platform (NASA Space Apps) | `Python` `React` `GIS` `MongoDB` | [Repo](https://github.com/FM9447/TerraTwin---space-apps) · [Live](https://terratwin.vercel.app) |
-| **`Event-Card-gen`** | Custom event poster generator with browser WASM AI background removal | `React` `Node.js` `WebAssembly` `Tailwind` | [Repo](https://github.com/FM9447/Event-Card-gen) |
-| **`Money Flow`** | Personal finance, multi-wallet ledger & lend/borrow mobile app | `Flutter` `Dart` `Node.js` `MongoDB` | [Repo](https://github.com/FM9447/money-flow) |
-| **`Sim Companies Agent`** | Algorithmic market scanner, retail optimizer & local LLM advisor | `Python` `JavaScript` `Ollama` | [Repo](https://github.com/FM9447/sim-companies-agent) |
-| **`Glyph Rice`** | Nothing OS monochrome rice for Hyprland + Quickshell | `QML` `Lua` `GLSL` `Python` `Shell` | [Repo](https://github.com/FM9447/glyph-rice) |
-
----
-
-### `// telemetry`
-
-<p align="center">
-  <img src="./assets/metrics.svg" alt="Recruiter Telemetry Snapshot" width="100%" />
-</p>
-
-<p align="center">
-  <img src="./assets/languages.svg" alt="Public Codebase Languages" width="100%" />
-</p>
+| Status | Project | Description | Stack | Links |
+| :--- | :--- | :--- | :--- | :--- |
+| `PINNED` | **`Spot-Undoo`** | Local-first AI Kerala micro-travel planner & layover optimizer | `React` `Vite` `Tailwind` `Docker` `Ollama` `MongoDB` | [Repo](https://github.com/FM9447/Spot-Undoo) · [Live](https://spot-undoo.vercel.app) |
+| `ACTIVE` | **`RideLink`** | Next flagship build currently in active development | `Full-Stack` `Mobile / Web` | *In progress* |
+| `CLEARED` | **`TerraTwin`** | Earth–Moon–Mars planetary analog GIS platform (NASA Space Apps) | `Python` `React` `GIS` `MongoDB` | [Repo](https://github.com/FM9447/TerraTwin---space-apps) · [Live](https://terratwin.vercel.app) |
+| `CLEARED` | **`Event-Card-gen`** | Custom event poster generator with browser WASM AI background removal | `React` `Node.js` `WebAssembly` `Tailwind` | [Repo](https://github.com/FM9447/Event-Card-gen) |
+| `CLEARED` | **`Money Flow`** | Personal finance, multi-wallet ledger & lend/borrow mobile app | `Flutter` `Dart` `Node.js` `MongoDB` | [Repo](https://github.com/FM9447/money-flow) |
+| `CLEARED` | **`Sim Companies Agent`** | Algorithmic market scanner, retail optimizer & local LLM advisor | `Python` `JavaScript` `Ollama` | [Repo](https://github.com/FM9447/sim-companies-agent) |
+| `CUSTOM` | **`Glyph Rice`** | Nothing OS monochrome rice for Hyprland + Quickshell | `QML` `Lua` `GLSL` `Python` `Shell` | [Repo](https://github.com/FM9447/glyph-rice) |
 
 ---
 
-### `// stack`
+### `>> 03. TELEMETRY`
 
-| Domain | Tools & Technologies |
+<p align="center">
+  <img src="./assets/metrics.svg" alt="Pixel RPG Telemetry & Quest Log" width="100%" />
+</p>
+
+<p align="center">
+  <img src="./assets/languages.svg" alt="Pixel Inventory Codebase Languages" width="100%" />
+</p>
+
+---
+
+### `>> 04. LOADOUT // TECH_STACK`
+
+| Slot | Equipped Tools |
 | :--- | :--- |
-| **Frontend & UI** | `React` · `Next.js` · `TypeScript` · `JavaScript` · `Tailwind CSS` · `Vite` · `Figma` |
-| **Backend & Data** | `Node.js` · `Express` · `Python` · `FastAPI` · `MongoDB` · `PostgreSQL` · `MySQL` |
-| **Mobile** | `Flutter` · `Dart` · `Firebase` · `Capacitor` |
-| **AI & LLMOps** | `Ollama` · `RAG Pipelines` · `MCP` · `Prompt Engineering` |
-| **Infra, Linux & IoT** | `Docker` · `GitHub Actions` · `Linux (Hyprland)` · `ESP32` · `Arduino` |
+| **`FRONTEND & UI`** | `React` · `Next.js` · `TypeScript` · `JavaScript` · `Tailwind CSS` · `Vite` · `Figma` |
+| **`BACKEND & DATA`** | `Node.js` · `Express` · `Python` · `FastAPI` · `MongoDB` · `PostgreSQL` · `MySQL` |
+| **`MOBILE`** | `Flutter` · `Dart` · `Firebase` · `Capacitor` |
+| **`AI & LLMOPS`** | `Ollama` · `RAG Pipelines` · `MCP` · `Prompt Engineering` |
+| **`LINUX & IOT`** | `Docker` · `GitHub Actions` · `Linux (Hyprland)` · `ESP32` · `Arduino` |
